@@ -1,0 +1,608 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { gameSections, totalGames, sectionId } from "../data/games";
+
+// Every game I've played, grouped by series or genre, as a wall of posters.
+// The list lives in src/data/games.js. Games are numbered across the whole
+// page (1 … total) in the order they appear there.
+let n = 0;
+const sections = gameSections.map((section) => ({
+  ...section,
+  id: sectionId(section.title),
+  games: section.games.map((game) => ({ ...game, number: ++n })),
+}));
+
+const description = `Every game I've played: ${totalGames} titles, from GTA and Assassin's Creed to the OG classics.`;
+---
+
+<BaseLayout
+  title="Games"
+  description={description}
+  canonical="/games"
+  og={{ title: "Games — Meer Tahmid", description }}
+>
+  <main class="games-page" data-view="shelves">
+    <div class="gp-inner">
+      <header class="gp-header">
+        <div class="gp-heading">
+          <p class="gp-label">Play</p>
+          <h1 class="gp-title">Games I&rsquo;ve played</h1>
+        </div>
+
+        <!-- View switcher: three buttons, the active one is pressed. -->
+        <div class="gp-view" role="group" aria-label="View">
+          <button type="button" class="gp-view-btn" data-view-option="shelves" aria-pressed="true" aria-label="Shelves" title="Shelves">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 4h18"></path>
+              <rect x="4" y="7" width="4" height="6" rx="1"></rect>
+              <rect x="10" y="7" width="4" height="6" rx="1"></rect>
+              <rect x="16" y="7" width="4" height="6" rx="1"></rect>
+              <path d="M3 17h18"></path>
+              <path d="M3 21h10"></path>
+            </svg>
+          </button>
+          <button type="button" class="gp-view-btn" data-view-option="wall" aria-pressed="false" aria-label="All posters" title="All posters">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1.5"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1.5"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1.5"></rect>
+            </svg>
+          </button>
+          <button type="button" class="gp-view-btn" data-view-option="list" aria-pressed="false" aria-label="List" title="List">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="4" height="4" rx="1"></rect>
+              <rect x="3" y="10" width="4" height="4" rx="1"></rect>
+              <rect x="3" y="16" width="4" height="4" rx="1"></rect>
+              <path d="M10 6h11"></path>
+              <path d="M10 12h11"></path>
+              <path d="M10 18h11"></path>
+            </svg>
+          </button>
+        </div>
+
+        <div class="gp-search" role="search">
+          <svg
+            viewBox="0 0 24 24"
+            width="18"
+            height="18"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="11" cy="11" r="7"></circle>
+            <path d="m20 20-3.5-3.5"></path>
+          </svg>
+          <input
+            type="search"
+            id="gp-search-input"
+            placeholder={`Search ${totalGames} games`}
+            aria-label="Search games"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </div>
+      </header>
+
+      <p class="gp-empty" id="gp-empty" hidden>No games match that search.</p>
+
+      <div class="gp-shelves">
+      {
+        sections.map((section) => (
+          <section class="gp-section" id={section.id} aria-labelledby={`${section.id}-title`}>
+            <div class="gp-section-head">
+              <h2 id={`${section.id}-title`}>{section.title}</h2>
+              <p>
+                {section.games.length} {section.games.length === 1 ? "game" : "games"}
+              </p>
+            </div>
+
+            <ol class="gp-grid">
+              {section.games.map((game) => (
+                <li class="gp-card" data-search={`${game.title} ${section.title}`} title={game.title}>
+                  {game.poster ? (
+                    <div class="gp-poster">
+                      <img
+                        src={game.poster}
+                        alt={`${game.title} cover art`}
+                        width="600"
+                        height="900"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </div>
+                  ) : game.icon ? (
+                    <div
+                      class="gp-poster gp-poster--icon"
+                      style={`--icon: url("${game.icon}")`}
+                    >
+                      <img
+                        src={game.icon}
+                        alt={`${game.title} app icon`}
+                        width="512"
+                        height="512"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                      <span>{game.title}</span>
+                    </div>
+                  ) : (
+                    <div
+                      class="gp-poster gp-poster--text"
+                      style={`--card: ${game.color ?? "#2d2d2d"}`}
+                      role="img"
+                      aria-label={`${game.title} (no cover art)`}
+                    >
+                      <span>{game.title}</span>
+                    </div>
+                  )}
+                  <p class="gp-meta">
+                    <span class="gp-num">{String(game.number).padStart(2, "0")}</span>
+                    <span class="gp-name">{game.title}</span>
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </section>
+        ))
+      }
+      </div>
+    </div>
+  </main>
+</BaseLayout>
+
+<script>
+  // Filter the posters as you type: matches the game's title or its shelf
+  // ("horror", "far cry"). Ignores case and punctuation, so "assassins"
+  // finds "Assassin's". Shelves with no match are hidden.
+  const normalize = (text: string) =>
+    text
+      .toLowerCase()
+      .normalize("NFKD")
+      .replace(/['’]/g, "")
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+
+  function setUpSearch() {
+    const input = document.getElementById("gp-search-input") as HTMLInputElement | null;
+    if (!input || input.dataset.ready) return;
+    input.dataset.ready = "1";
+    const empty = document.getElementById("gp-empty");
+    const cards = [...document.querySelectorAll<HTMLElement>(".gp-card")].map((card) => ({
+      card,
+      text: normalize(card.dataset.search ?? ""),
+    }));
+    const sections = [...document.querySelectorAll<HTMLElement>(".gp-section")];
+
+    const filter = () => {
+      const words = normalize(input.value).split(" ").filter(Boolean);
+      for (const { card, text } of cards) {
+        card.hidden = !words.every((word) => text.includes(word));
+      }
+      let shown = 0;
+      for (const section of sections) {
+        const any = section.querySelector(".gp-card:not([hidden])");
+        section.hidden = !any;
+        if (any) shown++;
+      }
+      if (empty) empty.hidden = shown > 0;
+    };
+
+    input.addEventListener("input", filter);
+    input.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        input.value = "";
+        filter();
+      }
+    });
+    filter();
+  }
+
+  // View switcher: "shelves" (default: posters grouped by series), "wall"
+  // (every poster in one grid, no titles) or "list" (one row per game: small
+  // thumbnail and name). Saved for the next visit.
+  const VIEWS = ["shelves", "wall", "list"];
+  const VIEW_KEY = "games-view";
+
+  function setUpViews() {
+    const page = document.querySelector<HTMLElement>(".games-page");
+    const group = document.querySelector<HTMLElement>(".gp-view");
+    if (!page || !group || group.dataset.ready) return;
+    group.dataset.ready = "1";
+    const buttons = [...group.querySelectorAll<HTMLButtonElement>("[data-view-option]")];
+
+    const apply = (view: string) => {
+      if (!VIEWS.includes(view)) view = "shelves";
+      page.dataset.view = view;
+      for (const button of buttons) {
+        button.setAttribute("aria-pressed", String(button.dataset.viewOption === view));
+      }
+    };
+    let saved = "shelves";
+    try {
+      saved = localStorage.getItem(VIEW_KEY) ?? "shelves";
+    } catch {}
+    apply(saved);
+
+    for (const button of buttons) {
+      button.addEventListener("click", () => {
+        const view = button.dataset.viewOption ?? "shelves";
+        apply(view);
+        try {
+          localStorage.setItem(VIEW_KEY, view);
+        } catch {}
+      });
+    }
+  }
+
+  // Runs on first load and after every client-side page change.
+  document.addEventListener("astro:page-load", () => {
+    setUpSearch();
+    setUpViews();
+  });
+</script>
+
+<style>
+  .games-page {
+    min-height: 100svh;
+    padding: 100px 0 7.5rem;
+    background: var(--bg);
+  }
+  .gp-inner {
+    max-width: var(--container);
+    margin: 0 auto;
+    padding: 0 var(--container-pad);
+  }
+
+  /* ─── Header (same as /works) ─── */
+  .gp-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+    column-gap: 1rem;
+    padding-top: 4.5rem;
+    margin-bottom: 1rem;
+  }
+  .gp-header .gp-search {
+    grid-column: 1 / -1;
+  }
+
+  /* ─── View switcher: three icon buttons in one pill ─── */
+  .gp-view {
+    display: inline-flex;
+    align-self: end;
+    gap: 2px;
+    margin-bottom: 0.35rem;
+    padding: 3px;
+    border: 1px solid var(--stroke);
+    border-radius: 999px;
+    background: var(--surface);
+  }
+  .gp-view-btn {
+    display: grid;
+    place-items: center;
+    width: 38px;
+    height: 34px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--muted);
+    cursor: pointer;
+    transition:
+      color 0.2s ease,
+      background-color 0.2s ease,
+      box-shadow 0.2s ease;
+  }
+  .gp-view-btn:hover {
+    color: var(--text);
+  }
+  .gp-view-btn:focus-visible {
+    outline: 2px solid var(--text);
+    outline-offset: 1px;
+  }
+  .gp-view-btn[aria-pressed="true"] {
+    background: var(--bg);
+    color: var(--text);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  }
+
+  /* ─── Views ─── */
+  .gp-section[hidden],
+  .gp-card[hidden] {
+    display: none !important;
+  }
+  /* All posters: shelves fold away and every card joins one grid. */
+  [data-view="wall"] .gp-shelves {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+    gap: 1rem;
+    padding-top: 2.5rem;
+  }
+  [data-view="wall"] .gp-section,
+  [data-view="wall"] .gp-grid {
+    display: contents;
+  }
+  [data-view="wall"] .gp-section-head,
+  [data-view="wall"] .gp-meta {
+    display: none;
+  }
+
+  /* List: one row per game, a small thumbnail then the number and name,
+     still under the shelf headings. */
+  [data-view="list"] .gp-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+  [data-view="list"] .gp-card {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.6rem 0;
+  }
+  [data-view="list"] .gp-card + .gp-card {
+    border-top: 1px solid var(--stroke);
+  }
+  [data-view="list"] .gp-poster {
+    flex-shrink: 0;
+    width: 48px;
+    border-radius: 5px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  }
+  [data-view="list"] .gp-card:hover .gp-poster {
+    transform: none;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  }
+  [data-view="list"] .gp-poster--icon {
+    padding: 0;
+  }
+  [data-view="list"] .gp-poster.gp-poster--icon img {
+    width: 72%;
+    border-radius: 22%;
+    box-shadow: none;
+  }
+  [data-view="list"] .gp-poster--icon span,
+  [data-view="list"] .gp-poster--text span {
+    display: none;
+  }
+  [data-view="list"] .gp-meta {
+    align-items: baseline;
+    gap: 0.85rem;
+    margin: 0;
+    font-size: 16px;
+    line-height: 24px;
+  }
+
+  .gp-label {
+    margin: 0 0 0.9rem;
+    font-family: var(--font-label);
+    font-size: 11px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .gp-title {
+    margin: 0 0 0.6rem;
+    font-family: var(--font-heading);
+    font-size: 40px;
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -0.035em;
+    color: var(--text);
+  }
+  /* Search bar under the title. */
+  .gp-search {
+    position: relative;
+    max-width: 420px;
+    margin-top: 1.5rem;
+  }
+  .gp-search svg {
+    position: absolute;
+    top: 50%;
+    left: 1rem;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .gp-search input {
+    width: 100%;
+    height: 46px;
+    padding: 0 1rem 0 2.75rem;
+    border: 1px solid var(--stroke);
+    border-radius: 999px;
+    background: var(--surface);
+    font-family: var(--font-text);
+    font-size: 16px;
+    color: var(--text);
+    outline: none;
+    transition:
+      border-color 0.2s ease,
+      background-color 0.2s ease;
+  }
+  .gp-search input::placeholder {
+    color: var(--muted);
+  }
+  .gp-search input:focus {
+    border-color: var(--muted);
+    background: var(--bg);
+  }
+
+  .gp-empty {
+    margin: 3.5rem 0 0;
+    font-family: var(--font-text);
+    font-size: var(--text-small);
+    line-height: var(--text-small-lh);
+    color: var(--muted);
+  }
+
+  /* ─── Shelves ─── */
+  .gp-section {
+    padding-top: 3.5rem;
+    scroll-margin-top: 80px;
+  }
+  .gp-section-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-bottom: 1rem;
+    margin-bottom: 1.75rem;
+    border-bottom: 1px solid var(--stroke);
+  }
+  .gp-section-head h2 {
+    margin: 0;
+    font-family: var(--font-heading);
+    font-size: 28px;
+    font-weight: 400;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    color: var(--text);
+  }
+  .gp-section-head p {
+    margin: 0;
+    flex-shrink: 0;
+    font-family: var(--font-label);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* ─── Poster grid ─── */
+  .gp-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 2rem 1.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .gp-poster {
+    position: relative;
+    aspect-ratio: 2 / 3;
+    overflow: hidden;
+    border-radius: 8px;
+    background: var(--surface);
+    box-shadow:
+      0 1px 2px rgba(0, 0, 0, 0.08),
+      0 8px 20px -10px rgba(0, 0, 0, 0.35);
+    transition:
+      transform 0.3s ease,
+      box-shadow 0.3s ease;
+  }
+  .gp-poster img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .gp-card:hover .gp-poster {
+    transform: translateY(-4px);
+    box-shadow:
+      0 2px 4px rgba(0, 0, 0, 0.1),
+      0 18px 30px -12px rgba(0, 0, 0, 0.45);
+  }
+
+  /* Games without box art: the title set on a coloured card. */
+  .gp-poster--text {
+    display: flex;
+    align-items: flex-end;
+    padding: 1rem;
+    background:
+      radial-gradient(120% 80% at 20% 0%, rgba(255, 255, 255, 0.28), transparent 60%),
+      linear-gradient(160deg, var(--card), color-mix(in srgb, var(--card) 55%, #000));
+  }
+  .gp-poster--text span {
+    font-family: var(--font-heading);
+    font-size: 22px;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+    color: #fff;
+    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.25);
+  }
+
+  /* Mobile games: the app icon on a blurred, enlarged copy of itself. */
+  .gp-poster--icon {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 1rem;
+    isolation: isolate;
+  }
+  .gp-poster--icon::before,
+  .gp-poster--icon::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+  }
+  .gp-poster--icon::before {
+    inset: -20%;
+    background: var(--icon) center / cover;
+    filter: blur(28px) saturate(1.3);
+  }
+  .gp-poster--icon::after {
+    background: linear-gradient(180deg, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.45));
+  }
+  .gp-poster.gp-poster--icon img {
+    width: 62%;
+    height: auto;
+    aspect-ratio: 1;
+    border-radius: 22%;
+    box-shadow: 0 10px 24px -8px rgba(0, 0, 0, 0.5);
+  }
+  .gp-poster--icon span {
+    font-family: var(--font-heading);
+    font-size: 18px;
+    line-height: 1.15;
+    text-align: center;
+    letter-spacing: -0.01em;
+    color: #fff;
+    text-shadow: 0 1px 10px rgba(0, 0, 0, 0.4);
+  }
+
+  .gp-meta {
+    display: flex;
+    gap: 0.5rem;
+    margin: 0.75rem 0 0;
+    font-family: var(--font-text);
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--text);
+  }
+  .gp-num {
+    flex-shrink: 0;
+    padding-top: 1px;
+    font-family: var(--font-label);
+    font-size: 11px;
+    color: var(--muted);
+  }
+
+  @media (max-width: 640px) {
+    .games-page {
+      padding-top: 64px;
+    }
+    .gp-header {
+      padding-top: 3rem;
+    }
+    .gp-title {
+      font-size: 34px;
+    }
+    .gp-grid {
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 1.5rem 1rem;
+    }
+    .gp-poster--text span {
+      font-size: 18px;
+    }
+    [data-view="wall"] .gp-shelves {
+      grid-template-columns: repeat(auto-fill, minmax(90px, 1fr));
+      gap: 0.75rem;
+    }
+  }
+</style>
